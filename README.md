@@ -1,69 +1,32 @@
-# Intro
-project modified with CubeMX with no pin as output
+# Bare-Metal GPIO Register Configuration (STM32F407VG)
 
-but with GPIO registers, GPIOD Pin 14 and 15 are set as output and turned ON.
+[![MCU](https://img.shields.io/badge/MCU-STM32F407VGTx-03234B.svg)](https://www.st.com/en/microcontrollers-microprocessors/stm32f407vg.html)
+[![Style](https://img.shields.io/badge/Bare--Metal-CMSIS%20Registers-green.svg)](#)
+[![Language](https://img.shields.io/badge/Language-C%20%7C%20CMake-555555.svg)](#)
 
-## Start working with GPIO registers
-first of all you need to know the address of target GPIO
+Direct **register-level GPIO configuration** on the **STM32F407VG** (manipulating `MODER`, `OTYPER`, `OSPEEDR`, `PUPDR`, and `ODR`/`BSRR` registers directly without HAL GPIO wrappers).
 
-you can find it in your microcontroller mannual, Memory-map session
+## Features
 
-![Screenshot 2023-03-07 094222](https://user-images.githubusercontent.com/38432834/223335862-35838572-5a52-4cb9-8c6f-4e607559fac8.png)
+- Direct CMSIS register manipulation for low-overhead digital I/O
+- Supports both **STM32CubeIDE** (`AZ1.ioc`) and **CMake** (`CMakeLists.txt`, `CMakePresets.json`) builds
 
-this address are defined as GPIOx_BASE in editor
+## Repository Structure
 
-## Set GPIO pin as output
-to set GPIO as output you need to configure GPIO-port-mode-register(GPIOx_MODER) and set pin bit as 01 for output 
-
-![image](https://user-images.githubusercontent.com/38432834/223341411-8c78dea1-b178-484c-a2ac-446ebd388213.png)
-
-
-offset for this register is 0x00 (first of each GPIO Address is this register).
-
-use this code to Define GPIOx Mode register:
-```
-#define GPIOx_MOD (*((volatile unsigned long *)(GPIOx_BASE + 0x00)))
-```
-then you need to set LSB of pin bits as 1
-
-for example for pin 15, just SET bit 30.
-
-![image](https://user-images.githubusercontent.com/38432834/223338710-1dc50711-e5c2-4f87-813f-5127bfbe2579.png)
-
-
-in main function write this code:
-```
-SET_BIT(GPIOD_MOD,1<<30);
-```
-SET_BIT is build-in and  shift '1' , 30 times to SET bit 30.
-
-**Done!** now our GPIOx pin 15 is set as output.
-
-## SET The Pin
-to SET the pin, you need to to configure GPIO-port-bit-set/reset-register(GPIOx_BSRR) and set pin bit as 1 for SET
-
-![image](https://user-images.githubusercontent.com/38432834/223341668-39c8a624-6f90-495f-a88c-e3a8f8caee4a.png)
-
-offset for this register is 0x18
-
-![image](https://user-images.githubusercontent.com/38432834/223344345-5c94e396-724d-4a7d-843c-12b20c8793f3.png)
-
-
-use this code to Define GPIOx set/reset register:
-```
-#define GPIOx_SET (*((volatile unsigned long *)(GPIOx_BASE + 0x18)))
+```text
+├── Core/             # main.c and peripheral initialization
+├── Drivers/          # CMSIS & STM32F4xx headers
+├── CMakeLists.txt    # CMake build configuration
+└── AZ1.ioc           # STM32CubeMX project file
 ```
 
-then you need to set pin bit
+## Build & Flash
 
-for our modified pin (pin 15), use this code in main function:
-```
-SET_BIT(GPIOx_SET,1<<15);
-```
-SET_BIT shift '1' , 15 times to SET bit 15.
+Build with **STM32CubeIDE** or `cmake --preset Debug` and flash via **ST-LINK**.
 
-**Done!** now GPIOx pin 15 is ON.
+---
 
+## Author
 
-
-
+**Seyed Ali Abdollahian** — B.Sc. Electrical Engineering (Control), Amirkabir University of Technology (Tehran Polytechnic)  
+GitHub: [@aliansgp](https://github.com/aliansgp) · Email: `aliansgp@gmail.com`
